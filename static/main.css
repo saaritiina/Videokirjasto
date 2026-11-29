@@ -1,0 +1,20 @@
+:root {
+  --background_color: rgb(203, 237, 247);
+}
+
+body {
+  margin: auto;
+  max-width: 50em;
+  font-family: Arial;
+  background-color: rgb(203, 237, 247);
+}
+.header {
+    background-color: var(--background_color);
+    color: black;
+}
+.nav {
+    background-color: var(--background_color);
+}
+.contnt {
+    background-color: var(--background_color);
+}

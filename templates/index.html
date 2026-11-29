@@ -4,11 +4,17 @@
 
 <head>
   <title>Etusivu</title>
+  <link rel="stylesheet" href="/static/main.css">
 </head>
 <body>
-    {% include "navigation.html" %}
-    <h1>Etusivu</h1>
+    <div class=" "nav">
+        {% include "navigation.html" %}
+    </div>
+    <div class="header">
+        <h1>Etusivu</h1>
+    </div>
     
+    <div class="content">
     {% if session.username %}
 
     <p>
@@ -31,5 +37,6 @@
         </button>
     </p>
     {% endif %}
+    </div>
 </body>
 </html>
