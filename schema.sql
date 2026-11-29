@@ -42,5 +42,5 @@ CREATE TABLE comments (
     content TEXT NOT NULL,
     sent_at TEXT NOT NULL,
     user_id INTEGER NOT NULL REFERENCES users(id),
-    video_link_id INTEGER NOT NULL REFERENCES video_links(id)
+    video_link_id INTEGER NOT NULL REFERENCES video_links(id) ON DELETE CASCADE
 );
