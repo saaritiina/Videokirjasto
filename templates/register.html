@@ -1,28 +1,26 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Rekisteröinti</title>
-  <link rel="stylesheet" href="/static/main.css">
-</head>
+{% block title %}Rekisteröinti – Videokirjasto{% endblock %}
 
-<body>
-  {% include "navigation.html" %}
-  <h1>Rekisteröidy:</h1>
-  <form action="/create" method="post">
+{% block content %}
+<h2>Rekisteröidy:</h2>
+
+<form action="/create" method="post">
     <p>
-      Tunnus: <br />
-      <input type="text" name="username" />
+        Tunnus:<br>
+        <input type="text" name="username">
     </p>
+
     <p>
-      Salasana: <br />
-      <input type="password" name="password1" />
+        Salasana:<br>
+        <input type="password" name="password1">
     </p>
+
     <p>
-      Salasana uudestaan: <br />
-      <input type="password" name="password2" />
+        Salasana uudestaan:<br>
+        <input type="password" name="password2">
     </p>
+
     <button type="submit">Luo tunnus</button>
-  </form>
-</body>
-</html>
+</form>
+{% endblock %}

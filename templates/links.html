@@ -1,45 +1,44 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Kaikki videolinkit:</title>
-  <link rel="stylesheet" href="/static/main.css">
-</head>
-<body>
-    {% include "navigation.html" %}
-    <h1>Kaikki videolinkit:</h1>
+{% block title %}Kaikki videolinkit – Videokirjasto{% endblock %}
 
-    <form action="/links" method="get">
-        <label for="query">Hae videolinkkejä:</label>
-        <input
-            type="text"
-            id="query"
-            name="query"
-            value="{{ query }}"
-            placeholder="Nimi, YouTube-linkki tai luokka">
-        <button type="submit">Hae</button>
-    </form>
+{% block content %}
+<h2>Kaikki videolinkit:</h2>
 
-    {% for link in links %}
-    <h3><a href="/link/{{ link['id'] }}">{{ link["title"] }}</a></h3>
+<form action="/links" method="get">
+    <label for="query">Hae videolinkkejä:</label>
+    <input
+        type="text"
+        id="query"
+        name="query"
+        value="{{ query }}"
+        placeholder="Nimi, YouTube-linkki tai luokka">
+    <button type="submit">Hae</button>
+</form>
+
+{% for link in links %}
+    <h3>
+        <a href="/link/{{ link['id'] }}">{{ link["title"] }}</a>
+    </h3>
+
     <p>
         <a href="{{ link['youtube_url'] }}" target="_blank">
             {{ link["youtube_url"] }}
         </a>
     </p>
-    <p>
-        Lisännyt: {{ link["username"] }}
-    </p>
+
+    <p>Lisännyt: {{ link["username"] }}</p>
+
     {% if link["user_id"] == session.get("user_id") %}
         <a href="/edit_link/{{ link['id'] }}">Muokkaa</a>
     {% endif %}
+
     <hr>
+{% else %}
+    {% if query %}
+        <p>Haulla “{{ query }}” ei löytynyt videolinkkejä.</p>
     {% else %}
-        {% if query %}
-            <p>Haulla “{{ query }}” ei löytynyt videolinkkejä.</p>
-        {% else %}
-            <p>Videolinkkejä ei ole vielä lisätty.</p>
-        {% endif %}
-    {% endfor %}
-</body>
-</html>
+        <p>Videolinkkejä ei ole vielä lisätty.</p>
+    {% endif %}
+{% endfor %}
+{% endblock %}

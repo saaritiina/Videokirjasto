@@ -1,19 +1,11 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-    <title>Viesti</title>
-    <link rel="stylesheet" href="/static/main.css">
-</head>
-<body>
+{% block title %}Viesti – Videokirjasto{% endblock %}
 
-    {% include "navigation.html" %}
+{% block content %}
+<p>{{ message }}</p>
 
-    <p>{{ message }}</p>
-    <p>
-        <a href="{{ back_url }}">{{ button_text or "Takaisin" }}</a>
-    </p>
-
-</body>
-</html>
-
+<p>
+    <a href="{{ back_url }}">{{ button_text or "Takaisin" }}</a>
+</p>
+{% endblock %}

@@ -1,29 +1,16 @@
+{% extends "layout.html" %}
 
-<!DOCTYPE html>
-<html>
+{% block title %}Etusivu – Videokirjasto{% endblock %}
 
-<head>
-  <title>Etusivu</title>
-  <link rel="stylesheet" href="/static/main.css">
-</head>
-<body>
-    <div class=" "nav">
-        {% include "navigation.html" %}
-    </div>
-    <div class="header">
-        <h1>Etusivu</h1>
-    </div>
-    
-    <div class="content">
-    {% if session.username %}
+{% block content %}
+<h2>Etusivu</h2>
 
+{% if session.username %}
     <p>
         Olet kirjautunut sisään nimellä
         <strong>{{ session.username }}</strong>.
     </p>
-
-    {% else %}
-
+{% else %}
     <p>Rekisteröidy tai kirjaudu sisään:</p>
 
     <p>
@@ -31,12 +18,11 @@
             Rekisteröidy
         </button>
     </p>
+
     <p>
         <button onclick="location.href='/login'">
             Kirjaudu sisään
         </button>
     </p>
-    {% endif %}
-    </div>
-</body>
-</html>
+{% endif %}
+{% endblock %}

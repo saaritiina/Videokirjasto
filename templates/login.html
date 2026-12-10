@@ -1,25 +1,21 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-    <title>Kirjautuminen</title>
-    <link rel="stylesheet" href="/static/main.css">
-</head>
+{% block title %}Kirjautuminen – Videokirjasto{% endblock %}
 
-<body>
-    {% include "navigation.html" %}
-    <h1>Kirjaudu sisään:</h1>
-    <form action="/login" method="post">
-        <p>
-            Tunnus: <br />
-            <input type="text" name="username" />
-        </p>
-        <p>
-            Salasana: <br />
-            <input type="password" name="password" />
-        </p>
-        <button type="submit">Kirjaudu</button>
-  </form>
-</body>
+{% block content %}
+<h2>Kirjaudu sisään:</h2>
 
-</html> 
+<form action="/login" method="post">
+    <p>
+        Tunnus:<br>
+        <input type="text" name="username">
+    </p>
+
+    <p>
+        Salasana:<br>
+        <input type="password" name="password">
+    </p>
+
+    <button type="submit">Kirjaudu</button>
+</form>
+{% endblock %}

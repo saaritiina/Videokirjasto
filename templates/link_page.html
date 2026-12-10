@@ -1,72 +1,68 @@
-<!DOCTYPE html>
-<html>
-<link rel="stylesheet" href="/static/main.css">
-<head>
-    <title>{{ link["title"] }}</title>
-    <link rel="stylesheet" href="/static/main.css">
-</head>
-<body>
-    {% include "navigation.html" %}
+{% extends "layout.html" %}
 
-    <h1>{{ link["title"] }}</h1>
+{% block title %}{{ link["title"] }} – Videokirjasto{% endblock %}
 
+{% block content %}
+<h2>{{ link["title"] }}</h2>
+
+<p>
+    <a
+        href="{{ link['youtube_url'] }}"
+        target="_blank"
+        rel="noopener noreferrer">
+        {{ link["youtube_url"] }}
+    </a>
+</p>
+
+<p>Lisännyt: {{ link["username"] }}</p>
+
+{% if link["user_id"] == session.get("user_id") %}
     <p>
-        <a
-            href="{{ link['youtube_url'] }}"
-            target="_blank"
-            rel="noopener noreferrer">
-            {{ link["youtube_url"] }}
-        </a>
+        <a class="button" href="/edit_link/{{ link['id'] }}">Muokkaa</a>
     </p>
 
-    <p>Lisännyt: {{ link["username"] }}</p>
-
-    {% if link["user_id"] == session.get("user_id") %}
-        <p>
-            <a class="button" href="/edit_link/{{ link['id'] }}">Muokkaa</a>
-        </p>
-
-        <form
-            action="/delete_link/{{ link['id'] }}"
-            method="post"
-            onsubmit="return confirm('Haluatko varmasti poistaa tämän linkin?');">
-            <button type="submit">Poista</button>
-        </form>
-    {% endif %}
-    {% if classes %}
-        <p>
-            Luokat:
-            {% for item in classes %}
-                {{ item["name"] }}{% if not loop.last %}, {% endif %}
-            {% endfor %}
-        </p>
-    {% else %}
-        <p>Linkille ei ole lisätty luokkia.</p>
-    {% endif %}
-    
-    <h2>Kommentit</h2>
-
-    <form action="/new_comment" method="post">
-        <p>
-            <label for="content">Kirjoita kommentti:</label><br>
-            <textarea
-                id="content"
-                name="content"
-                rows="5"
-                cols="40"
-                maxlength="1000"
-                required></textarea>
-        </p>
-
-        <input
-            type="hidden"
-            name="video_link_id"
-            value="{{ link['id'] }}">
-
-        <button type="submit">Lähetä kommentti</button>
+    <form
+        action="/delete_link/{{ link['id'] }}"
+        method="post"
+        onsubmit="return confirm('Haluatko varmasti poistaa tämän linkin?');">
+        <button type="submit">Poista</button>
     </form>
+{% endif %}
 
-    {% for comment in comments %}
+{% if classes %}
+    <p>
+        Luokat:
+        {% for item in classes %}
+            {{ item["name"] }}{% if not loop.last %}, {% endif %}
+        {% endfor %}
+    </p>
+{% else %}
+    <p>Linkille ei ole lisätty luokkia.</p>
+{% endif %}
+
+<h2>Kommentit</h2>
+
+<form action="/new_comment" method="post">
+    <p>
+        <label for="content">Kirjoita kommentti:</label><br>
+        <textarea
+            id="content"
+            name="content"
+            rows="5"
+            cols="40"
+            maxlength="1000"
+            required></textarea>
+    </p>
+
+    <input
+        type="hidden"
+        name="video_link_id"
+        value="{{ link['id'] }}">
+
+    <button type="submit">Lähetä kommentti</button>
+</form>
+
+{% for comment in comments %}
     <p>{{ comment["username"] }} ({{ comment["sent_at"] }}):</p>
     <p>{{ comment["content"] }}</p>
 
@@ -78,13 +74,13 @@
             <button type="submit">Poista kommentti</button>
         </form>
     {% endif %}
+
     <hr>
 {% else %}
     <p>Ei vielä kommentteja.</p>
 {% endfor %}
 
-    <p>
-        <a class="button" href="/links">Takaisin videolinkkeihin</a>
-    </p>
-</body>
-</html>
+<p>
+    <a class="button" href="/links">Takaisin videolinkkeihin</a>
+</p>
+{% endblock %}
