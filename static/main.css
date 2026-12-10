@@ -10,11 +10,13 @@ body {
 }
 .header {
     background-color: var(--background_color);
+    padding-top:1.5em;
     color: black;
 }
 .nav {
     background-color: var(--background_color);
+    padding-top: 1em;
 }
-.contnt {
+.content {
     background-color: var(--background_color);
 }
