@@ -1,3 +1,4 @@
+import secrets
 import sqlite3
 from flask import Flask, abort, redirect, render_template, request, session
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -10,6 +11,15 @@ import videos
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
+
+def check_csrf():
+    if request.form.get("csrf_token") != session.get("csrf_token"):
+        abort(403)
+
+@app.before_request
+def ensure_csrf_token():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex()
 
 @app.route("/")
 def index():
@@ -29,6 +39,8 @@ def register():
 
 @app.route("/create", methods=["POST"])
 def create():
+    check_csrf()
+
     username = request.form.get("username", "").strip()
     password1 = request.form.get("password1", "")
     password2 = request.form.get("password2", "")
@@ -77,6 +89,8 @@ def login_page():
 
 @app.route("/login", methods=["POST"])
 def login():
+    check_csrf()
+
     username = request.form["username"]
     password = request.form["password"]
     
@@ -93,8 +107,9 @@ def login():
         back_url="/login"
     )
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
+    check_csrf()
     session.clear()
     return redirect("/")
 
@@ -115,6 +130,8 @@ def add_link():
             selected_class_ids=[],
             button_text="Lisää linkki")
     
+    check_csrf()
+
     title = request.form["title"].strip()
     youtube_url = request.form["youtube_url"].strip()
 
@@ -138,6 +155,7 @@ def edit_link(link_id):
     link = result[0]
 
     if request.method == "POST":
+        check_csrf()
         title = request.form["title"].strip()
         youtube_url = request.form["youtube_url"].strip()
 
@@ -183,6 +201,7 @@ def link_detail(link_id):
 def delete_link(link_id):
     if "user_id" not in session:
         return redirect("/login")
+    check_csrf()
 
     videos.delete_link(link_id, session["user_id"])
 
@@ -192,6 +211,7 @@ def delete_link(link_id):
 def new_comment():
     if "user_id" not in session:
         return redirect("/login")
+    check_csrf()
 
     content = request.form.get("content", "").strip()
     video_link_id = request.form.get("video_link_id", type=int)
@@ -215,6 +235,7 @@ def new_comment():
 def delete_comment(comment_id):
     if "user_id" not in session:
         return redirect("/login")
+    check_csrf()
 
     video_link_id = comments.remove_comment(
         comment_id,

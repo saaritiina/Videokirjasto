@@ -14,7 +14,10 @@
     </a>
 </p>
 
-<p>Lisännyt: {{ link["username"] }}</p>
+<p>
+    Lisännyt:
+    <a href="/user/{{ link['user_id'] }}">{{ link["username"] }}</a>
+</p>
 
 {% if link["user_id"] == session.get("user_id") %}
     <p>
@@ -25,6 +28,7 @@
         action="/delete_link/{{ link['id'] }}"
         method="post"
         onsubmit="return confirm('Haluatko varmasti poistaa tämän linkin?');">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
         <button type="submit">Poista</button>
     </form>
 {% endif %}
@@ -43,6 +47,7 @@
 <h2>Kommentit</h2>
 
 <form action="/new_comment" method="post">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
     <p>
         <label for="content">Kirjoita kommentti:</label><br>
         <textarea
@@ -71,6 +76,7 @@
             action="/delete_comment/{{ comment['id'] }}"
             method="post"
             onsubmit="return confirm('Haluatko varmasti poistaa kommentin?');">
+            <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
             <button type="submit">Poista kommentti</button>
         </form>
     {% endif %}
@@ -81,6 +87,6 @@
 {% endfor %}
 
 <p>
-    <a class="button" href="/links">Takaisin videolinkkeihin</a>
+    <a class="button" href="/">Takaisin videolinkkeihin</a>
 </p>
 {% endblock %}

@@ -6,6 +6,7 @@
 <h2>{{ heading }}</h2>
 
 <form action="{{ form_action }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
     <p>
         <label for="title">Videon nimi:</label><br>
         <input

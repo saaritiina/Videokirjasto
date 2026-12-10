@@ -4,7 +4,10 @@
     {% if session.username %}
         | <a href="/add_link">Lisää videolinkki</a>
         | <a href="/user/{{ session.user_id }}">Oma käyttäjäsivu</a>
-        | <a href="/logout">Kirjaudu ulos</a>
+        <form action="/logout" method="post">
+            <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+            <button type="submit">Kirjaudu ulos</button>
+        </form>
     {% else %}
         | <a href="/login">Kirjaudu sisään</a>
         | <a href="/register">Rekisteröidy</a>
