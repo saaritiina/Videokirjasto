@@ -13,7 +13,14 @@ app.secret_key = config.secret_key
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    query = request.args.get("query", "").strip()
+    links = videos.search_links(query)
+
+    return render_template(
+        "index.html",
+        links=links,
+        query=query
+    )
 
 # Registration
 @app.route("/register")
@@ -114,7 +121,7 @@ def add_link():
     link_id= videos.create_link(title, youtube_url, session["user_id"])
     videos.save_link_classes(link_id)
 
-    return redirect("/links")
+    return redirect("/")
 
 @app.route("/edit_link/<int:link_id>", methods=["GET", "POST"])
 def edit_link(link_id):
@@ -126,7 +133,7 @@ def edit_link(link_id):
     result = videos.get_owned_link(link_id, session["user_id"])
 
     if not result:
-        return redirect("/links")
+        return redirect("/")
 
     link = result[0]
 
@@ -136,7 +143,7 @@ def edit_link(link_id):
 
         videos.update_link(link_id, session["user_id"], title, youtube_url)
         videos.save_link_classes(link_id)
-        return redirect("/links")
+        return redirect("/")
 
     selected = videos.get_selected_classes(link_id)
 
@@ -179,23 +186,7 @@ def delete_link(link_id):
 
     videos.delete_link(link_id, session["user_id"])
 
-    return redirect("/links")
-
-
-@app.route("/links")
-def links():
-    if "user_id" not in session:
-        return redirect("/login")
-
-    query = request.args.get("query", "").strip()
-
-    links = videos.search_links(query)
-
-    return render_template(
-        "links.html",
-        links=links,
-        query=query
-    )
+    return redirect("/")
 
 @app.route("/new_comment", methods=["POST"])
 def new_comment():

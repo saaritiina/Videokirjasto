@@ -2,7 +2,6 @@
     <a href="/">Etusivu</a>
 
     {% if session.username %}
-        | <a href="/links">Kaikki videolinkit</a>
         | <a href="/add_link">Lisää videolinkki</a>
         | <a href="/user/{{ session.user_id }}">Oma käyttäjäsivu</a>
         | <a href="/logout">Kirjaudu ulos</a>

@@ -11,7 +11,7 @@
         <strong>{{ session.username }}</strong>.
     </p>
 {% else %}
-    <p>Rekisteröidy tai kirjaudu sisään:</p>
+    <p>Rekisteröidy tai kirjaudu sisään nähdäksesi videolinkkejä:</p>
 
     <p>
         <button onclick="location.href='/register'">
@@ -25,4 +25,48 @@
         </button>
     </p>
 {% endif %}
+
+<h2>Videolinkit</h2>
+
+<form action="/" method="get">
+    <label for="query">Hae videolinkkejä:</label>
+    <input
+        type="text"
+        id="query"
+        name="query"
+        value="{{ query }}"
+        placeholder="Nimi, YouTube-linkki tai luokka">
+    <button type="submit">Hae</button>
+</form>
+
+{% for link in links %}
+    <h3>
+        <a href="/link/{{ link['id'] }}">{{ link["title"] }}</a>
+    </h3>
+
+    <p>
+        <a href="{{ link['youtube_url'] }}"
+           target="_blank"
+           rel="noopener noreferrer">
+            Katso YouTubessa
+        </a>
+    </p>
+
+    <p>
+        Lisännyt:
+        <a href="/user/{{ link['user_id'] }}">{{ link["username"] }}</a>
+    </p>
+
+    {% if link["user_id"] == session.get("user_id") %}
+        <a href="/edit_link/{{ link['id'] }}">Muokkaa</a>
+    {% endif %}
+
+    <hr>
+{% else %}
+    {% if query %}
+        <p>Haulla “{{ query }}” ei löytynyt videolinkkejä.</p>
+    {% else %}
+        <p>Videolinkkejä ei ole vielä lisätty.</p>
+    {% endif %}
+{% endfor %}
 {% endblock %}
