@@ -15,6 +15,13 @@ def get_comments(video_link_id):
     """
     return db.query(sql, [video_link_id])
 
+def count_by_user(user_id):
+    result = db.query(
+        "SELECT COUNT(*) AS comment_count FROM comments WHERE user_id = ?",
+        [user_id]
+    )
+    return result[0]["comment_count"]
+
 def add_comment(content, user_id, video_link_id):
     sql = """
     INSERT INTO comments (content, sent_at, user_id, video_link_id)

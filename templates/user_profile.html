@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+
+{% block title %}Käyttäjäprofiili – Videokirjasto{% endblock %}
+
+{% block content %}
+<h2>{{ user.username }}</h2>
+
+<p>Lisättyjä videoita: {{ video_count }}</p>
+<p>Kirjoitettuja kommentteja: {{ comment_count }}</p>
+
+<h3>Käyttäjän lisäämät videot</h3>
+
+{% for link in links %}
+    <p>
+        <a href="/link/{{ link['id'] }}">{{ link["title"] }}</a>
+        {% if link["created_at"] %}
+            <small>({{ link["created_at"] }})</small>
+        {% endif %}
+    </p>
+{% else %}
+    <p>Käyttäjä ei ole vielä lisännyt videoita.</p>
+{% endfor %}
+{% endblock %}

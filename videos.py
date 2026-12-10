@@ -5,6 +5,133 @@ from flask import request
 def get_classes():
     return db.query("SELECT id, name FROM classes ORDER BY name")
 
+def create_link(title, youtube_url, user_id):
+    db.execute(
+            """
+            INSERT INTO video_links (title, youtube_url, user_id)
+            VALUES (?, ?, ?)
+            """,
+            [title, youtube_url, user_id]
+        )
+    return db.last_insert_id()
+
+def get_owned_link(link_id, user_id):
+    return db.query(
+        """
+        SELECT id, title, youtube_url
+        FROM video_links
+        WHERE id = ? AND user_id = ?
+        """,
+        [link_id, user_id]
+    )
+
+def update_link(link_id, user_id, title, youtube_url):
+    db.execute(
+        """
+        UPDATE video_links
+        SET title = ?, youtube_url = ?
+        WHERE id = ? AND user_id = ?
+        """,
+        [title, youtube_url, link_id, user_id]
+    )
+
+def get_selected_classes(link_id):
+    return db.query(
+        """
+        SELECT class_id
+        FROM video_link_classes
+        WHERE video_link_id = ?
+        """,
+        [link_id]
+    )
+
+def get_link_details(link_id):
+    return db.query(
+        """
+        SELECT
+            v.id,
+            v.user_id,
+            v.title,
+            v.youtube_url,
+            u.username
+        FROM video_links v
+        JOIN users u ON v.user_id = u.id
+        WHERE v.id = ?
+        """,
+        [link_id]
+    )
+
+def get_link_classes(link_id):
+    return db.query(
+        """
+        SELECT c.name
+        FROM classes c
+        JOIN video_link_classes vlc ON vlc.class_id = c.id
+        WHERE vlc.video_link_id = ?
+        ORDER BY c.name
+        """,
+        [link_id]
+    )
+
+def delete_link(link_id, user_id):
+    db.execute(
+        """
+        DELETE FROM video_links
+        WHERE id = ? AND user_id = ?
+        """,
+        [link_id, user_id]
+    )
+
+def get_by_user(user_id):
+    return db.query(
+        """
+        SELECT id, title, created_at
+        FROM video_links
+        WHERE user_id = ?
+        ORDER BY created_at DESC
+        """,
+        [user_id]
+    )
+    
+def search_links(search_query):
+    sql = """
+    SELECT
+        v.id,
+        v.user_id,
+        v.title,
+        v.youtube_url,
+        u.username
+    FROM video_links v
+    JOIN users u ON v.user_id = u.id
+    """
+
+    if search_query:
+        pattern = "%" + search_query + "%"
+        sql += """
+        WHERE v.title LIKE ?
+           OR v.youtube_url LIKE ?
+           OR EXISTS (
+                SELECT 1
+                FROM video_link_classes vlc
+                JOIN classes c ON c.id = vlc.class_id
+                WHERE vlc.video_link_id = v.id
+                  AND c.name LIKE ?
+           )
+        """
+        params = [pattern, pattern, pattern]
+    else:
+        params = []
+
+    sql += " ORDER BY v.id DESC"
+    return db.query(sql, params)
+
+def link_exists(link_id):
+    result = db.query(
+        "SELECT id FROM video_links WHERE id = ?",
+        [link_id]
+    )
+    return bool(result)
+
 def save_link_classes(link_id):
     # Delete the classes that video may already have
     db.execute(

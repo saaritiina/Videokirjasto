@@ -4,6 +4,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import config
 import db
 
+import user
 import comments
 import videos
 
@@ -49,10 +50,7 @@ def create():
     password_hash = generate_password_hash(password1)
 
     try:
-        db.execute(
-            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
-            [username, password_hash]
-        )
+        user.create(username, password_hash)
     except sqlite3.IntegrityError:
         return render_template(
             "message.html",
@@ -75,8 +73,7 @@ def login():
     username = request.form["username"]
     password = request.form["password"]
     
-    sql = "SELECT id, password_hash FROM users WHERE username = ?"
-    result = db.query(sql, [username])
+    result = user.get_by_username(username)
 
     if result and check_password_hash(result[0]["password_hash"], password):
         session["user_id"] = result[0]["id"]
@@ -113,16 +110,8 @@ def add_link():
     
     title = request.form["title"].strip()
     youtube_url = request.form["youtube_url"].strip()
-    
-    db.execute(
-        """
-        INSERT INTO video_links (title, youtube_url, user_id)
-        VALUES (?, ?, ?)
-        """,
-        [title, youtube_url, session["user_id"]]
-    )
 
-    link_id= db.last_insert_id()
+    link_id= videos.create_link(title, youtube_url, session["user_id"])
     videos.save_link_classes(link_id)
 
     return redirect("/links")
@@ -134,14 +123,7 @@ def edit_link(link_id):
 
     # It is only allowed to edit the links that you have added.
     # Search for the links that has the same user_id that is logged in.
-    result = db.query(
-        """
-        SELECT id, title, youtube_url
-        FROM video_links
-        WHERE id = ? AND user_id = ?
-        """,
-        [link_id, session["user_id"]]
-    )
+    result = videos.get_owned_link(link_id, session["user_id"])
 
     if not result:
         return redirect("/links")
@@ -152,26 +134,11 @@ def edit_link(link_id):
         title = request.form["title"].strip()
         youtube_url = request.form["youtube_url"].strip()
 
-        db.execute(
-            """
-            UPDATE video_links
-            SET title = ?, youtube_url = ?
-            WHERE id = ? AND user_id = ?
-            """,
-            [title, youtube_url, link_id, session["user_id"]]
-        )
-
+        videos.update_link(link_id, session["user_id"], title, youtube_url)
         videos.save_link_classes(link_id)
         return redirect("/links")
 
-    selected = db.query(
-        """
-        SELECT class_id
-        FROM video_link_classes
-        WHERE video_link_id = ?
-        """,
-        [link_id]
-    )
+    selected = videos.get_selected_classes(link_id)
 
     return render_template(
         "link_form.html",
@@ -189,34 +156,12 @@ def link_detail(link_id):
     if "user_id" not in session:
         return redirect("/login")
 
-    result = db.query(
-        """
-        SELECT
-            v.id,
-            v.user_id,
-            v.title,
-            v.youtube_url,
-            u.username
-        FROM video_links v
-        JOIN users u ON v.user_id = u.id
-        WHERE v.id = ?
-        """,
-        [link_id]
-    )
+    result = videos.get_link_details(link_id)
 
     if not result:
         abort(404)
 
-    classes = db.query(
-        """
-        SELECT c.name
-        FROM classes c
-        JOIN video_link_classes vlc ON vlc.class_id = c.id
-        WHERE vlc.video_link_id = ?
-        ORDER BY c.name
-        """,
-        [link_id]
-    )
+    classes = videos.get_link_classes(link_id)
 
     comment_list = comments.get_comments(link_id)
 
@@ -232,13 +177,7 @@ def delete_link(link_id):
     if "user_id" not in session:
         return redirect("/login")
 
-    db.execute(
-        """
-        DELETE FROM video_links
-        WHERE id = ? AND user_id = ?
-        """,
-        [link_id, session["user_id"]]
-    )
+    videos.delete_link(link_id, session["user_id"])
 
     return redirect("/links")
 
@@ -250,37 +189,7 @@ def links():
 
     query = request.args.get("query", "").strip()
 
-    sql = """
-    SELECT
-        v.id,
-        v.user_id,
-        v.title,
-        v.youtube_url,
-        u.username
-    FROM video_links v
-    JOIN users u ON v.user_id = u.id
-    """
-
-    if query:
-        pattern = "%" + query + "%"
-        sql += """
-        WHERE v.title LIKE ?
-           OR v.youtube_url LIKE ?
-           OR EXISTS (
-                SELECT 1
-                FROM video_link_classes vlc
-                JOIN classes c ON c.id = vlc.class_id
-                WHERE vlc.video_link_id = v.id
-                  AND c.name LIKE ?
-           )
-        """
-        params = [pattern, pattern, pattern]
-    else:
-        params = []
-
-    sql += " ORDER BY v.id DESC"
-
-    links = db.query(sql, params)
+    links = videos.search_links(query)
 
     return render_template(
         "links.html",
@@ -299,12 +208,7 @@ def new_comment():
     if not video_link_id:
         abort(400)
 
-    link = db.query(
-        "SELECT id FROM video_links WHERE id = ?",
-        [video_link_id]
-    )
-
-    if not link:
+    if not videos.link_exists(video_link_id):
         abort(404)
 
     if content and len(content) <= 1000:
@@ -330,3 +234,25 @@ def delete_comment(comment_id):
         abort(404)
 
     return redirect("/link/" + str(video_link_id))
+
+@app.route("/user/<int:user_id>")
+def user_profile(user_id):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    result = user.get_by_id(user_id)
+
+    if not result:
+        abort(404)
+
+    profile_user = result[0]
+    user_links = videos.get_by_user(user_id)
+    comment_count = comments.count_by_user(user_id)
+
+    return render_template(
+        "user_profile.html",
+        user=profile_user,
+        links=user_links,
+        video_count=len(user_links),
+        comment_count=comment_count
+    )

@@ -27,7 +27,10 @@
         </a>
     </p>
 
-    <p>Lisännyt: {{ link["username"] }}</p>
+    <p>
+    Lisännyt:
+    <a href="/user/{{ link['user_id'] }}">{{ link["username"] }}</a>
+    </p>
 
     {% if link["user_id"] == session.get("user_id") %}
         <a href="/edit_link/{{ link['id'] }}">Muokkaa</a>
