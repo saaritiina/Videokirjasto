@@ -9,17 +9,27 @@
     <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
     <p>
         Tunnus:<br>
-        <input type="text" name="username">
+        <input type="text" name="username" value="{{ username or '' }}"
+        maxlength="16" required>
     </p>
 
     <p>
         Salasana:<br>
-        <input type="password" name="password1">
+        <input id="password1" type="password" name="password1" maxlength="128" 
+        required>
+        <button type="button" onclick="togglePassword('password1', this)">
+            Näytä salasana
+        </button>
     </p>
 
     <p>
         Salasana uudestaan:<br>
-        <input type="password" name="password2">
+        <input id="password2" type="password" name="password2" maxlength="128" 
+        required>
+        <button type="button" onclick="togglePassword('password2', this)">
+            Näytä salasana
+        </button>
+
     </p>
 
     <button type="submit">Luo tunnus</button>

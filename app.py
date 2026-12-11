@@ -1,6 +1,6 @@
 import secrets
 import sqlite3
-from flask import Flask, abort, redirect, render_template, request, session
+from flask import Flask, abort, flash, redirect, render_template, request, session
 from werkzeug.security import generate_password_hash, check_password_hash
 import config
 import db
@@ -12,9 +12,16 @@ import videos
 app = Flask(__name__)
 app.secret_key = config.secret_key
 
+USERNAME_MAX = 16
+PASSWORD_MAX = 128
+
 def check_csrf():
     if request.form.get("csrf_token") != session.get("csrf_token"):
         abort(403)
+
+def show_errors(errors):
+    for error in errors:
+        flash("VIRHE: " + error)
 
 @app.before_request
 def ensure_csrf_token():
@@ -32,10 +39,9 @@ def index():
         query=query
     )
 
-# Registration
 @app.route("/register")
 def register():
-    return render_template("register.html")
+    return render_template("register.html", username="")
 
 @app.route("/create", methods=["POST"])
 def create():
@@ -45,36 +51,38 @@ def create():
     password1 = request.form.get("password1", "")
     password2 = request.form.get("password2", "")
 
+    # All errors are collected in a list and displayed to the user at once.
+    errors= []
+
     if not username:
-        return render_template(
-            "message.html",
-            message="Käyttäjätunnus ei voi olla tyhjä.",
-            back_url="/register"
-        )
-    
+        errors.append("Käyttäjätunnus on pakollinen.")
+    elif len(username) > USERNAME_MAX:
+        errors.append(f"Käyttäjätunnus saa olla enintään {USERNAME_MAX} merkkiä.")
+    elif user.get_by_username(username):
+        errors.append("Käyttäjätunnus on jo käytössä.")
+
     if not password1.strip():
-        return render_template(
-            "message.html",
-            message="Salasana ei voi olla tyhjä.",
-            back_url="/register"
-        )
+        errors.append("Salasana on pakollinen.")
+    if not password2.strip():
+        errors.append("Salasanan vahvistus on pakollinen.")
+    if password1 and password2 and password1 != password2:
+        errors.append("Salasanat eivät täsmää.")
+    if len(password1) > PASSWORD_MAX or len(password2) > PASSWORD_MAX:
+        errors.append(f"Salasana saa olla enintään {PASSWORD_MAX} merkkiä.")
     
-    if password1 != password2:
-        return render_template(
-            "message.html",
-            message="Salasanat eivät ole samat.",
-            back_url="/register"
-        )
+    if errors:
+        show_errors(errors)
+        return render_template("register.html", username=username)
     
     password_hash = generate_password_hash(password1)
 
     try:
         user.create(username, password_hash)
     except sqlite3.IntegrityError:
+        show_errors(["Käyttäjätunnus on jo käytössä."])
         return render_template(
-            "message.html",
-            message="Tunnus on jo varattu.",
-            back_url="/register"
+            "register.html",
+            username=username
         )
     return render_template(
         "message.html",
