@@ -1,21 +1,30 @@
 :root {
-  --background_color: rgb(203, 237, 247);
+    --background_color: #ffffff;
 }
-
 body {
-  margin: auto;
-  max-width: 50em;
-  font-family: Arial;
-  background-color: rgb(203, 237, 247);
+    margin: auto;
+    max-width: 50em;
+    font-family: Arial, sans-serif;
+    background-color: var(--background_color);
+    color: #0f0f0f;
 }
 .header {
     background-color: var(--background_color);
-    padding-top:1.5em;
-    color: black;
+    padding-top: 1.5em;
+    color: #b73533;
 }
 .nav {
     background-color: var(--background_color);
-    padding-top: 1em;
+    padding-top: 0.25em;
+}
+.nav nav {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 1em;
+}
+.nav nav form {
+    margin: 0 0 0 auto;
 }
 .content {
     background-color: var(--background_color);
