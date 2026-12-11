@@ -25,7 +25,8 @@
             type="url"
             id="youtube_url"
             name="youtube_url"
-            value="{{ youtube_url }}"
+            maxlength="2048"
+            value="{{ youtube_url or '' }}"
             placeholder="https://www.youtube.com/"
             required>
     </p>
@@ -51,6 +52,7 @@
             type="text"
             id="new_classes"
             name="new_classes"
+            value="{{ new_classes or '' }}"
             placeholder="Esim. Musiikki">
         <br>
         <small>Voit kirjoittaa useita luokkia pilkulla erotettuna.</small>

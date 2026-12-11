@@ -1,5 +1,6 @@
 import secrets
 import sqlite3
+from urllib.parse import urlsplit
 from flask import Flask, abort, flash, redirect, render_template, request, session
 from werkzeug.security import generate_password_hash, check_password_hash
 import config
@@ -12,8 +13,15 @@ import videos
 app = Flask(__name__)
 app.secret_key = config.secret_key
 
+# Constants for input validation
 USERNAME_MAX = 16
 PASSWORD_MAX = 128
+
+# Constants for video link input validation
+TITLE_MAX = 300
+URL_MAX = 2048
+CLASS_NAME_MAX = 40
+NEW_CLASSES_MAX = 10
 
 def check_csrf():
     if request.form.get("csrf_token") != session.get("csrf_token"):
@@ -22,6 +30,32 @@ def check_csrf():
 def show_errors(errors):
     for error in errors:
         flash("VIRHE: " + error)
+
+def validate_link(title, web_url):
+    errors = []
+
+    if not title:
+        errors.append("Videon nimi on pakollinen.")
+    elif len(title) > TITLE_MAX:
+        errors.append(f"Videon nimi saa olla enintään {TITLE_MAX} merkkiä.")
+
+    if not web_url:
+        errors.append("Verkkosivun osoite on pakollinen.")
+    elif len(web_url) > URL_MAX:
+        errors.append(f"Osoite saa olla enintään {URL_MAX} merkkiä.")
+    elif any(character.isspace() for character in web_url):
+        errors.append("Osoitteessa ei saa olla välilyöntejä.")
+    else:
+        try:
+            parsed_url = urlsplit(web_url)
+            if parsed_url.scheme.lower() not in ("http", "https") or not parsed_url.hostname:
+                errors.append(
+                    "Anna kelvollinen http- tai https-verkkosivun osoite."
+                )
+        except ValueError:
+            errors.append("Verkkosivun osoite ei ole kelvollinen.")
+
+    return errors
 
 @app.before_request
 def ensure_csrf_token():
@@ -131,7 +165,7 @@ def login():
 
     session["user_id"] = result[0]["id"]
     session["username"] = username
-    
+
     session["csrf_token"] = secrets.token_hex()
 
     return redirect("/")
@@ -161,10 +195,29 @@ def add_link():
     
     check_csrf()
 
-    title = request.form["title"].strip()
-    youtube_url = request.form["youtube_url"].strip()
+    title = request.form.get("title", "").strip()
+    web_url = request.form.get("youtube_url", "").strip()
 
-    link_id= videos.create_link(title, youtube_url, session["user_id"])
+    errors = validate_link(title, web_url)
+
+    if errors:
+        show_errors(errors)
+        return render_template(
+            "link_form.html",
+            heading="Lisää videolinkki",
+            form_action="/add_link",
+            title=title,
+            youtube_url=web_url,
+            new_classes=request.form.get("new_classes", ""),
+            classes=videos.get_classes(),
+            selected_class_ids=[
+                int(value)
+                for value in request.form.getlist("class_ids")
+                if value.isdigit()
+            ],
+            button_text="Lisää linkki"
+        )
+    link_id= videos.create_link(title, web_url, session["user_id"])
     videos.save_link_classes(link_id)
 
     return redirect("/")
@@ -185,10 +238,36 @@ def edit_link(link_id):
 
     if request.method == "POST":
         check_csrf()
-        title = request.form["title"].strip()
-        youtube_url = request.form["youtube_url"].strip()
 
-        videos.update_link(link_id, session["user_id"], title, youtube_url)
+        title = request.form.get("title", "").strip()
+        web_url = request.form.get("youtube_url", "").strip()
+
+        errors = validate_link(title, web_url)
+
+        if errors:
+            show_errors(errors)
+            return render_template(
+                "link_form.html",
+                heading="Muokkaa videolinkkiä",
+                form_action=f"/edit_link/{link_id}",
+                title=title,
+                youtube_url=web_url,
+                new_classes=request.form.get("new_classes", ""),
+                classes=videos.get_classes(),
+                selected_class_ids=[
+                    int(value)
+                    for value in request.form.getlist("class_ids")
+                    if value.isdigit()
+                ],
+                button_text="Tallenna muutokset"
+            )
+
+        videos.update_link(
+            link_id,
+            session["user_id"],
+            title,
+            web_url
+        )
         videos.save_link_classes(link_id)
         return redirect("/")
 
