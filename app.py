@@ -75,7 +75,7 @@ def create():
         return render_template("register.html", username=username)
     
     password_hash = generate_password_hash(password1)
-
+    
     try:
         user.create(username, password_hash)
     except sqlite3.IntegrityError:
@@ -99,21 +99,42 @@ def login_page():
 def login():
     check_csrf()
 
-    username = request.form["username"]
-    password = request.form["password"]
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "")
+
+    errors = []
+
+    if not username:
+        errors.append("Käyttäjätunnus on pakollinen.")
+    elif len(username) > USERNAME_MAX:
+        errors.append(
+            f"Käyttäjätunnus saa olla enintään {USERNAME_MAX} merkkiä."
+        )
+
+    if not password.strip():
+        errors.append("Salasana on pakollinen.")
+    if len(password) > PASSWORD_MAX:
+        errors.append(
+            f"Salasana saa olla enintään {PASSWORD_MAX} merkkiä."
+        )
+
+    if errors:
+        show_errors(errors)
+        return render_template("login.html", username=username)
     
     result = user.get_by_username(username)
 
-    if result and check_password_hash(result[0]["password_hash"], password):
-        session["user_id"] = result[0]["id"]
-        session["username"] = username
-        return redirect("/")
+    if not result or not check_password_hash(
+        result[0]["password_hash"], password):
+        show_errors(["Käyttäjätunnus tai salasana on virheellinen."])
+        return render_template("login.html", username=username)
 
-    return render_template(
-        "message.html",
-        message="Väärä käyttäjätunnus tai salasana.",
-        back_url="/login"
-    )
+    session["user_id"] = result[0]["id"]
+    session["username"] = username
+    
+    session["csrf_token"] = secrets.token_hex()
+
+    return redirect("/")
 
 @app.route("/logout", methods=["POST"])
 def logout():

@@ -6,20 +6,37 @@
 <h2>Kirjaudu sisään:</h2>
 
 <form action="/login" method="post">
-    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <input 
+        type="hidden" 
+        name="csrf_token" 
+        value="{{ session['csrf_token'] }}">
     <p>
         Tunnus:<br>
-        <input type="text" name="username">
+        <input 
+            type="text" 
+            name="username" 
+            value="{{ username or '' }}"
+            maxlength="16" 
+            required>
     </p>
 
     <p>
         Salasana:<br>
-        <input id="password" type="password" name="password">
-        <button type="button" onclick="togglePassword('password', this)">
+        <input 
+            id="password" 
+            type="password" 
+            name="password" 
+            maxlength="128"
+            required>
+        <button 
+            type="button" 
+            onclick="togglePassword('password', this)">
             Näytä salasana
         </button>
     </p>
 
-    <button type="submit">Kirjaudu</button>
+    <button 
+        type="submit">Kirjaudu
+    </button>
 </form>
 {% endblock %}
