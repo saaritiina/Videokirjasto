@@ -330,16 +330,33 @@ def new_comment():
     if not video_link_id:
         abort(400)
 
-    if not videos.link_exists(video_link_id):
+    result = videos.get_link_details(video_link_id)
+    if not result:
         abort(404)
 
-    if content and len(content) <= 1000:
-        comments.add_comment(
-            content,
-            session["user_id"],
-            video_link_id
+    errors = []
+
+    if not content:
+        errors.append("Kommentti ei voi olla tyhjä.")
+    
+    elif len(content) > 1000:
+        errors.append("Kommentti saa olla enintään 1000 merkkiä.")
+
+    if errors:
+        show_errors(errors)
+
+        return render_template(
+            "link_page.html",
+            link=result[0],
+            comments=comments.get_comments(video_link_id),
+            comment_content=content
         )
 
+    comments.add_comment(
+        content,
+        session["user_id"],
+        video_link_id
+    )
     return redirect("/link/" + str(video_link_id))
 
 @app.route("/delete_comment/<int:comment_id>", methods=["POST"])
