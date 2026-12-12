@@ -13,7 +13,7 @@
             type="text"
             id="title"
             name="title"
-            maxlength="300"
+            maxlength="{{ TITLE_MAX }}"
             value="{{ title }}"
             placeholder="Esim. Twinkle twinkle little star"
             required>
@@ -25,7 +25,7 @@
             type="url"
             id="youtube_url"
             name="youtube_url"
-            maxlength="2048"
+            maxlength="{{ URL_MAX }}"
             value="{{ youtube_url or '' }}"
             placeholder="https://www.youtube.com/"
             required>
@@ -57,8 +57,8 @@
             placeholder="Esim. Musiikki">
         <br>
         <small>
-            Erota luokat pilkulla. Enintään 10 uutta luokkaa kerrallaan, ja
-            max 40 merkkiä luokan nimessä.
+            Erota luokat pilkulla. Enintään {{ NEW_CLASSES_MAX }} uutta luokkaa 
+            kerrallaan, ja {{ CLASS_NAME_MAX }} merkkiä luokan nimessä.
         </small>
     </p>
 

@@ -52,10 +52,11 @@ def validate_link(title, web_url):
     else:
         try:
             parsed_url = urlsplit(web_url)
-            if parsed_url.scheme.lower() not in ("http", "https") or not parsed_url.hostname:
+            if (parsed_url.scheme.lower() not in ("http", "https") 
+                or not parsed_url.hostname):
                 errors.append(
-                    "Anna kelvollinen http- tai https-verkkosivun osoite."
-                )
+                    "Anna kelvollinen http- tai https-verkkosivun osoite.")
+                
         except ValueError:
             errors.append("Verkkosivun osoite ei ole kelvollinen.")
 
@@ -67,8 +68,8 @@ def validate_new_classes(value):
     names = [
         name.strip()
         for name in value.split(",")
-        if name.strip()
-    ]
+        if name.strip()]
+    
     normalized_names = [name.upper() for name in names]
     if len(set(normalized_names)) != len(normalized_names):
         errors.append(
@@ -87,19 +88,17 @@ def validate_new_classes(value):
 
     existing_names = {
         item["name"].casefold()
-        for item in videos.get_classes()
-    }
+        for item in videos.get_classes()}
+    
     already_existing = sorted({
         name for name in names
-        if name.casefold() in existing_names
-    })
+        if name.casefold() in existing_names})
 
     if already_existing:
         errors.append(
             "Nämä luokat ovat jo olemassa. Valitse ne listasta: "
             + ", ".join(already_existing)
-            + "."
-        )
+            + ".")
     
     return errors
 
@@ -114,8 +113,8 @@ def get_validated_link_form_data():
     selected_class_ids = [
         int(value)
         for value in request.form.getlist("class_ids")
-        if value.isdigit()
-    ]
+        if value.isdigit()]
+    
     return title, web_url, new_classes, errors, selected_class_ids
 
 
@@ -135,14 +134,13 @@ def index():
 
     if len(raw_query) > SEARCH_QUERY_MAX:
         show_errors([
-            f"Hakusana saa olla enintään {SEARCH_QUERY_MAX} merkkiä."
-        ])
+            f"Hakusana saa olla enintään {SEARCH_QUERY_MAX} merkkiä."])
+        
         return render_template(
             "index.html",
             links=[],
             query=raw_query,
-            SEARCH_QUERY_MAX=SEARCH_QUERY_MAX
-        )
+            SEARCH_QUERY_MAX=SEARCH_QUERY_MAX)
 
     query = raw_query.strip()
     links = videos.search_links(query)
@@ -155,7 +153,11 @@ def index():
 
 @app.route("/register")
 def register():
-    return render_template("register.html", username="")
+    return render_template(
+        "register.html", 
+        username="",
+        USERNAME_MAX=USERNAME_MAX,
+        PASSWORD_MAX=PASSWORD_MAX)
 
 @app.route("/create", methods=["POST"])
 def create():
@@ -186,7 +188,11 @@ def create():
     
     if errors:
         show_errors(errors)
-        return render_template("register.html", username=username)
+        return render_template(
+            "register.html", 
+            username=username,
+            USERNAME_MAX=USERNAME_MAX,
+            PASSWORD_MAX=PASSWORD_MAX)
     
     password_hash = generate_password_hash(password1)
     
@@ -196,18 +202,23 @@ def create():
         show_errors(["Käyttäjätunnus on jo käytössä."])
         return render_template(
             "register.html",
-            username=username
-        )
+            username=username,
+            USERNAME_MAX=USERNAME_MAX,
+            PASSWORD_MAX=PASSWORD_MAX)
+    
     return render_template(
         "message.html",
         message="Tunnus luotu. Jatka kirjautumaan sisään.",
         back_url="/login",
-        button_text="Kirjaudu sisään"
-    )
+        button_text="Kirjaudu sisään")
 # Login
 @app.route("/login")
 def login_page():
-    return render_template("login.html")
+    return render_template(
+        "login.html",
+        username="",
+        USERNAME_MAX=USERNAME_MAX,
+        PASSWORD_MAX=PASSWORD_MAX)
 
 @app.route("/login", methods=["POST"])
 def login():
@@ -222,26 +233,32 @@ def login():
         errors.append("Käyttäjätunnus on pakollinen.")
     elif len(username) > USERNAME_MAX:
         errors.append(
-            f"Käyttäjätunnus saa olla enintään {USERNAME_MAX} merkkiä."
-        )
+            f"Käyttäjätunnus saa olla enintään {USERNAME_MAX} merkkiä.")
 
     if not password.strip():
         errors.append("Salasana on pakollinen.")
     if len(password) > PASSWORD_MAX:
         errors.append(
-            f"Salasana saa olla enintään {PASSWORD_MAX} merkkiä."
-        )
+            f"Salasana saa olla enintään {PASSWORD_MAX} merkkiä.")
 
     if errors:
         show_errors(errors)
-        return render_template("login.html", username=username)
+        return render_template(
+            "login.html", 
+            username=username,
+            USERNAME_MAX=USERNAME_MAX,
+            PASSWORD_MAX=PASSWORD_MAX)
     
     result = user.get_by_username(username)
 
     if not result or not check_password_hash(
         result[0]["password_hash"], password):
         show_errors(["Käyttäjätunnus tai salasana on virheellinen."])
-        return render_template("login.html", username=username)
+        return render_template(
+            "login.html", 
+            username=username,
+            USERNAME_MAX=USERNAME_MAX,
+            PASSWORD_MAX=PASSWORD_MAX)
 
     session["user_id"] = result[0]["id"]
     session["username"] = username
@@ -272,13 +289,16 @@ def add_link():
             classes= videos.get_classes(),
             selected_class_ids=[],
             button_text="Lisää linkki",
+            TITLE_MAX=TITLE_MAX,
+            URL_MAX=URL_MAX,
+            CLASS_NAME_MAX=CLASS_NAME_MAX,
+            NEW_CLASSES_MAX=NEW_CLASSES_MAX,
             CLASS_NAME_TOTAL_MAX=CLASS_NAME_TOTAL_MAX)
     
     check_csrf()
 
     title, web_url, new_classes, errors, selected_class_ids = (
-        get_validated_link_form_data()
-    )
+        get_validated_link_form_data())
 
     if errors:
         show_errors(errors)
@@ -292,6 +312,10 @@ def add_link():
             classes=videos.get_classes(),
             selected_class_ids=selected_class_ids,
             button_text="Lisää linkki",
+            TITLE_MAX=TITLE_MAX,
+            URL_MAX=URL_MAX,
+            CLASS_NAME_MAX=CLASS_NAME_MAX,
+            NEW_CLASSES_MAX=NEW_CLASSES_MAX,
             CLASS_NAME_TOTAL_MAX=CLASS_NAME_TOTAL_MAX)
     
     link_id= videos.create_link(title, web_url, session["user_id"])
@@ -317,8 +341,7 @@ def edit_link(link_id):
         check_csrf()
 
         title, web_url, new_classes, errors, selected_class_ids = (
-            get_validated_link_form_data()
-        )
+            get_validated_link_form_data())
 
 
         if errors:
@@ -333,14 +356,18 @@ def edit_link(link_id):
                 classes=videos.get_classes(),
                 selected_class_ids=selected_class_ids,
                 button_text="Tallenna muutokset",
+                TITLE_MAX=TITLE_MAX,
+                URL_MAX=URL_MAX,
+                CLASS_NAME_MAX=CLASS_NAME_MAX,
+                NEW_CLASSES_MAX=NEW_CLASSES_MAX,
                 CLASS_NAME_TOTAL_MAX=CLASS_NAME_TOTAL_MAX)
 
         videos.update_link(
             link_id,
             session["user_id"],
             title,
-            web_url
-        )
+            web_url)
+        
         videos.save_link_classes(link_id)
         return redirect("/")
 
@@ -355,6 +382,10 @@ def edit_link(link_id):
         classes=videos.get_classes(),
         selected_class_ids=[int(item["class_id"]) for item in selected],
         button_text="Tallenna muutokset",
+        TITLE_MAX=TITLE_MAX,
+        URL_MAX=URL_MAX,
+        CLASS_NAME_MAX=CLASS_NAME_MAX,
+        NEW_CLASSES_MAX=NEW_CLASSES_MAX,
         CLASS_NAME_TOTAL_MAX=CLASS_NAME_TOTAL_MAX)
 
 @app.route("/link/<int:link_id>")
@@ -375,8 +406,7 @@ def link_detail(link_id):
         "link_page.html",
         link=result[0],
         classes=classes,
-        comments=comment_list
-    )
+        comments=comment_list)
 
 @app.route("/delete_link/<int:link_id>", methods=["POST"])
 def delete_link(link_id):
@@ -419,14 +449,13 @@ def new_comment():
             "link_page.html",
             link=result[0],
             comments=comments.get_comments(video_link_id),
-            comment_content=content
-        )
+            comment_content=content)
 
     comments.add_comment(
         content,
         session["user_id"],
-        video_link_id
-    )
+        video_link_id)
+    
     return redirect("/link/" + str(video_link_id))
 
 @app.route("/delete_comment/<int:comment_id>", methods=["POST"])
@@ -437,8 +466,7 @@ def delete_comment(comment_id):
 
     video_link_id = comments.remove_comment(
         comment_id,
-        session["user_id"]
-    )
+        session["user_id"])
 
     if video_link_id is None:
         abort(404)
@@ -464,5 +492,4 @@ def user_profile(user_id):
         user=profile_user,
         links=user_links,
         video_count=len(user_links),
-        comment_count=comment_count
-    )
+        comment_count=comment_count)
