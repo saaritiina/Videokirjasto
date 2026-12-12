@@ -64,6 +64,9 @@ def ensure_csrf_token():
 
 @app.route("/")
 def index():
+    if "user_id" not in session:
+        return render_template("index.html")
+    
     query = request.args.get("query", "").strip()
     links = videos.search_links(query)
 

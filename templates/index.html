@@ -5,68 +5,64 @@
 {% block content %}
 <h2>Etusivu</h2>
 
-{% if session.username %}
-    <p>
-        Olet kirjautunut sisään nimellä
-        <strong>{{ session.username }}</strong>.
-    </p>
-{% else %}
-    <p>Rekisteröidy tai kirjaudu sisään nähdäksesi videolinkkejä:</p>
+{% if session.get("user_id") %}
+    <p>Olet kirjautunut sisään nimellä <strong>{{ session.username }}</strong>.</p>
 
-    <p>
-        <button onclick="location.href='/register'">
-            Rekisteröidy
-        </button>
-    </p>
+    <h2>Videolinkit</h2>
 
-    <p>
-        <button onclick="location.href='/login'">
-            Kirjaudu sisään
-        </button>
-    </p>
-{% endif %}
-
-<h2>Videolinkit</h2>
-
-<form action="/" method="get">
-    <label for="query">Hae videolinkkejä:</label>
-    <input
-        type="text"
-        id="query"
-        name="query"
-        value="{{ query }}"
-        placeholder="Nimi, YouTube-linkki tai luokka">
-    <button type="submit">Hae</button>
-</form>
-
-{% for link in links %}
-    <h3>
-        <a href="/link/{{ link['id'] }}">{{ link["title"] }}</a>
-    </h3>
-
-    <p>
-        <a href="{{ link['youtube_url'] }}"
-           target="_blank"
-           rel="noopener noreferrer">
-            Katso YouTubessa
-        </a>
-    </p>
-
-    <p>
-        Lisännyt:
-        <a href="/user/{{ link['user_id'] }}">{{ link["username"] }}</a>
-    </p>
-
-    {% if link["user_id"] == session.get("user_id") %}
-        <a href="/edit_link/{{ link['id'] }}">Muokkaa</a>
-    {% endif %}
+    <form action="/" method="get">
+        <label for="query">Hae videolinkkejä:</label>
+        <input
+            type="text"
+            id="query"
+            name="query"
+            value="{{ query or '' }}"
+            placeholder="Nimi, linkki tai luokka">
+        <button type="submit">Hae</button>
+    </form>
 
     <hr>
-{% else %}
-    {% if query %}
-        <p>Haulla “{{ query }}” ei löytynyt videolinkkejä.</p>
+
+    {% for link in links %}
+        <h3>
+            <a href="/link/{{ link['id'] }}">{{ link["title"] }}</a>
+        </h3>
+
+        <p>
+            <a href="{{ link['youtube_url'] }}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Avaa linkki
+            </a>
+        </p>
+
+        <p>
+            Lisännyt:
+            <a href="/user/{{ link['user_id'] }}">{{ link["username"] }}</a>
+        </p>
+
+        {% if link["user_id"] == session.get("user_id") %}
+            <a href="/edit_link/{{ link['id'] }}">Muokkaa</a>
+        {% endif %}
+
+        <hr>
     {% else %}
-        <p>Videolinkkejä ei ole vielä lisätty.</p>
-    {% endif %}
-{% endfor %}
+        {% if query %}
+            <p>Haulla “{{ query }}” ei löytynyt videolinkkejä.</p>
+        {% else %}
+            <p>Videolinkkejä ei ole vielä lisätty.</p>
+        {% endif %}
+    {% endfor %}
+
+{% else %}
+    <p>Rekisteröidy tai kirjaudu sisään nähdäksesi videolinkit.</p>
+
+    <button type="button" onclick="location.href='/register'">
+        Rekisteröidy
+    </button>
+
+    <button type="button" onclick="location.href='/login'">
+        Kirjaudu sisään
+    </button>
+{% endif %}
 {% endblock %}
