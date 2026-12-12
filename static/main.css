@@ -29,3 +29,12 @@ body {
 .content {
     background-color: var(--background_color);
 }
+.link-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+}
+.link-actions form {
+    margin: 0;
+}
+

@@ -42,7 +42,20 @@
         </p>
 
         {% if link["user_id"] == session.get("user_id") %}
-            <a href="/edit_link/{{ link['id'] }}">Muokkaa</a>
+            <div class="link-actions">
+                <button
+                    type="button"
+                    onclick="location.href='/edit_link/{{ link['id'] }}'">
+                    Muokkaa
+                </button>
+                <form
+                    action="/delete_link/{{ link['id'] }}"
+                    method="post"
+                    onsubmit="return confirm('Haluatko varmasti poistaa tämän linkin?');">
+                    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                    <button type="submit">Poista</button>
+                </form>
+            </div>
         {% endif %}
 
         <hr>
