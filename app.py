@@ -22,7 +22,10 @@ TITLE_MAX = 300
 URL_MAX = 2048
 CLASS_NAME_MAX = 40
 NEW_CLASSES_MAX = 10
-CLASS_NAME_TOTAL_MAX = 409 
+CLASS_NAME_TOTAL_MAX = 409
+
+# Constants for search query validation
+SEARCH_QUERY_MAX = 100
 
 def check_csrf():
     if request.form.get("csrf_token") != session.get("csrf_token"):
@@ -124,16 +127,31 @@ def ensure_csrf_token():
 @app.route("/")
 def index():
     if "user_id" not in session:
-        return render_template("index.html")
-    
-    query = request.args.get("query", "").strip()
+        return render_template(
+            "index.html",
+            SEARCH_QUERY_MAX=SEARCH_QUERY_MAX)
+
+    raw_query = request.args.get("query", "")
+
+    if len(raw_query) > SEARCH_QUERY_MAX:
+        show_errors([
+            f"Hakusana saa olla enintään {SEARCH_QUERY_MAX} merkkiä."
+        ])
+        return render_template(
+            "index.html",
+            links=[],
+            query=raw_query,
+            SEARCH_QUERY_MAX=SEARCH_QUERY_MAX
+        )
+
+    query = raw_query.strip()
     links = videos.search_links(query)
 
     return render_template(
         "index.html",
         links=links,
-        query=query
-    )
+        query=query,
+        SEARCH_QUERY_MAX=SEARCH_QUERY_MAX)
 
 @app.route("/register")
 def register():
