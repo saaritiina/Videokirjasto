@@ -52,10 +52,14 @@
             type="text"
             id="new_classes"
             name="new_classes"
+            maxlength="{{ CLASS_NAME_TOTAL_MAX }}"
             value="{{ new_classes or '' }}"
             placeholder="Esim. Musiikki">
         <br>
-        <small>Voit kirjoittaa useita luokkia pilkulla erotettuna.</small>
+        <small>
+            Erota luokat pilkulla. Enintään 10 uutta luokkaa kerrallaan, ja
+            max 40 merkkiä luokan nimessä.
+        </small>
     </p>
 
     <button type="submit">{{ button_text }}</button>

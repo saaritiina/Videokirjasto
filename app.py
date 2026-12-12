@@ -22,6 +22,7 @@ TITLE_MAX = 300
 URL_MAX = 2048
 CLASS_NAME_MAX = 40
 NEW_CLASSES_MAX = 10
+CLASS_NAME_TOTAL_MAX = 409 
 
 def check_csrf():
     if request.form.get("csrf_token") != session.get("csrf_token"):
@@ -56,6 +57,64 @@ def validate_link(title, web_url):
             errors.append("Verkkosivun osoite ei ole kelvollinen.")
 
     return errors
+
+def validate_new_classes(value):
+    errors = []
+
+    names = [
+        name.strip()
+        for name in value.split(",")
+        if name.strip()
+    ]
+    normalized_names = [name.upper() for name in names]
+    if len(set(normalized_names)) != len(normalized_names):
+        errors.append(
+            "Samaa luokkaa ei voi lisätä useita kertoja eri kirjainkoolla "
+            "kirjoitettuna.")
+
+    if len(value) > CLASS_NAME_TOTAL_MAX:
+        errors.append(f"Uusien luokkien kenttä saa olla enintään " 
+                      f"{CLASS_NAME_TOTAL_MAX} merkkiä.")
+
+    if len(names) > NEW_CLASSES_MAX:
+        errors.append(f"Kerralla voi lisätä enintään {NEW_CLASSES_MAX} luokkaa.")
+
+    if any(len(name) > CLASS_NAME_MAX for name in names):
+        errors.append(f"Luokan nimi saa olla enintään {CLASS_NAME_MAX} merkkiä.")
+
+    existing_names = {
+        item["name"].casefold()
+        for item in videos.get_classes()
+    }
+    already_existing = sorted({
+        name for name in names
+        if name.casefold() in existing_names
+    })
+
+    if already_existing:
+        errors.append(
+            "Nämä luokat ovat jo olemassa. Valitse ne listasta: "
+            + ", ".join(already_existing)
+            + "."
+        )
+    
+    return errors
+
+def get_validated_link_form_data():
+    title = request.form.get("title", "").strip()
+    web_url = request.form.get("youtube_url", "").strip()
+    new_classes = request.form.get("new_classes", "").strip()
+
+    errors = validate_link(title, web_url)
+    errors += validate_new_classes(new_classes)
+
+    selected_class_ids = [
+        int(value)
+        for value in request.form.getlist("class_ids")
+        if value.isdigit()
+    ]
+    return title, web_url, new_classes, errors, selected_class_ids
+
 
 @app.before_request
 def ensure_csrf_token():
@@ -194,14 +253,14 @@ def add_link():
             youtube_url="",
             classes= videos.get_classes(),
             selected_class_ids=[],
-            button_text="Lisää linkki")
+            button_text="Lisää linkki",
+            CLASS_NAME_TOTAL_MAX=CLASS_NAME_TOTAL_MAX)
     
     check_csrf()
 
-    title = request.form.get("title", "").strip()
-    web_url = request.form.get("youtube_url", "").strip()
-
-    errors = validate_link(title, web_url)
+    title, web_url, new_classes, errors, selected_class_ids = (
+        get_validated_link_form_data()
+    )
 
     if errors:
         show_errors(errors)
@@ -211,15 +270,12 @@ def add_link():
             form_action="/add_link",
             title=title,
             youtube_url=web_url,
-            new_classes=request.form.get("new_classes", ""),
+            new_classes=new_classes,
             classes=videos.get_classes(),
-            selected_class_ids=[
-                int(value)
-                for value in request.form.getlist("class_ids")
-                if value.isdigit()
-            ],
-            button_text="Lisää linkki"
-        )
+            selected_class_ids=selected_class_ids,
+            button_text="Lisää linkki",
+            CLASS_NAME_TOTAL_MAX=CLASS_NAME_TOTAL_MAX)
+    
     link_id= videos.create_link(title, web_url, session["user_id"])
     videos.save_link_classes(link_id)
 
@@ -242,10 +298,10 @@ def edit_link(link_id):
     if request.method == "POST":
         check_csrf()
 
-        title = request.form.get("title", "").strip()
-        web_url = request.form.get("youtube_url", "").strip()
+        title, web_url, new_classes, errors, selected_class_ids = (
+            get_validated_link_form_data()
+        )
 
-        errors = validate_link(title, web_url)
 
         if errors:
             show_errors(errors)
@@ -255,15 +311,11 @@ def edit_link(link_id):
                 form_action=f"/edit_link/{link_id}",
                 title=title,
                 youtube_url=web_url,
-                new_classes=request.form.get("new_classes", ""),
+                new_classes=new_classes,
                 classes=videos.get_classes(),
-                selected_class_ids=[
-                    int(value)
-                    for value in request.form.getlist("class_ids")
-                    if value.isdigit()
-                ],
-                button_text="Tallenna muutokset"
-            )
+                selected_class_ids=selected_class_ids,
+                button_text="Tallenna muutokset",
+                CLASS_NAME_TOTAL_MAX=CLASS_NAME_TOTAL_MAX)
 
         videos.update_link(
             link_id,
@@ -284,8 +336,8 @@ def edit_link(link_id):
         youtube_url=link["youtube_url"],
         classes=videos.get_classes(),
         selected_class_ids=[int(item["class_id"]) for item in selected],
-        button_text="Tallenna muutokset"
-    )
+        button_text="Tallenna muutokset",
+        CLASS_NAME_TOTAL_MAX=CLASS_NAME_TOTAL_MAX)
 
 @app.route("/link/<int:link_id>")
 def link_detail(link_id):

@@ -159,25 +159,39 @@ def save_link_classes(link_id):
             )
     # Save new classes. There may be multiple classes separated with comma. 
     new_names = request.form.get("new_classes", "")
-    names = {name.strip() for name in new_names.split(",") if name.strip()}
-
+    names = {name.strip().upper() 
+            for name in new_names.split(",") 
+            if name.strip()
+    }
+    class_ids_by_name = {
+        item["name"].casefold().upper(): int(item["id"])
+        for item in get_classes()
+    }   
     for name in names:
-        db.execute(
-            "INSERT OR IGNORE INTO classes (name) VALUES (?)",
-            [name]
-        )
-
-        result = db.query(
-            "SELECT id FROM classes WHERE name = ?",
-            [name]
-        )
-
-        if result:
+        class_id = class_ids_by_name.get(name)
+        if class_id is None:
+            # New class names are inserted into the database as uppercase
             db.execute(
-                """
-                INSERT OR IGNORE INTO video_link_classes
-                    (video_link_id, class_id)
-                VALUES (?, ?)
-                """,
-                [link_id, result[0]["id"]]
+                "INSERT OR IGNORE INTO classes (name) VALUES (?)",
+                [name]
             )
+
+            result = db.query(
+                "SELECT id FROM classes WHERE name = ?",
+                [name]
+            )
+
+            if not result:
+                continue
+
+            class_id = int(result[0]["id"])
+            class_ids_by_name[name] = class_id
+
+        db.execute(
+            """
+            INSERT OR IGNORE INTO video_link_classes
+                (video_link_id, class_id)
+            VALUES (?, ?)
+            """,
+            [link_id, class_id]
+        )
