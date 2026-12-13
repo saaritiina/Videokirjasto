@@ -1,0 +1,10 @@
+Tekoälyä (CURRECHAT) käytetty seuraavissa tilanteissa:
+- kysytty käykö esitetynlainen tietokannan taulu kuvailtuun tietynlaiseen 
+tilanteeseen ja tarkoitukseen. Lisäksi tarkistettu, onko tauluissa jotain 
+kirjoitusvirheitä.
+- Kurssimateriaalin tai esimerkkikoodien pohjalta: miten
+samaa tekniikkaa hyödyntäen saisi toteutettua ominaisuuksia sen hetkisen 
+projektin osaksi.
+- Url-sivuston tarkistuksen ideointiin
+- Sopivien moduuli- ja funktiokommenttien luontiin
+- Ideoita README.md muotoiluun
