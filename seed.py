@@ -8,7 +8,7 @@ from werkzeug.security import generate_password_hash
 DATABASE = "database.db"
 TEST_USERNAME = "load_test_user"
 TEST_PASSWORD = "LoadTestPassword123"
-LINK_COUNT = 10_000
+LINK_COUNT = 100_000
 BATCH_SIZE = 5_000
 
 
