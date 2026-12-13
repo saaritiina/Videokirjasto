@@ -17,6 +17,9 @@ CREATE TABLE video_links (
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+CREATE INDEX idx_video_links_user_created_at
+ON video_links(user_id, created_at DESC);
+
 CREATE TABLE classes (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL UNIQUE
