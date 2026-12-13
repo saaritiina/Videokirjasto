@@ -117,6 +117,33 @@ def get_validated_link_form_data():
     
     return title, web_url, new_classes, errors, selected_class_ids
 
+# Error handlers
+@app.errorhandler(400)
+def bad_request(error):
+    return render_template(
+        "message.html",
+        message="Pyyntö ei ollut kelvollinen. Tarkista tiedot ja yritä uudelleen.",
+        back_url="/",
+        button_text="Etusivulle"
+    ), 400
+
+@app.errorhandler(403)
+def forbidden(error):
+    return render_template(
+        "message.html",
+        message="Pyyntöä ei hyväksytty. Päivitä sivu ja yritä uudelleen.",
+        back_url="/",
+        button_text="Etusivulle"
+    ), 403
+
+@app.errorhandler(404)
+def not_found(error):
+    return render_template(
+        "message.html",
+        message="Pyydettyä sisältöä ei löytynyt.",
+        back_url="/",
+        button_text="Etusivulle"
+    ), 404
 
 @app.before_request
 def ensure_csrf_token():
@@ -333,6 +360,7 @@ def edit_link(link_id):
     result = videos.get_owned_link(link_id, session["user_id"])
 
     if not result:
+        flash("Vain omia videolinkkejä voi muokata.")
         return redirect("/")
 
     link = result[0]
@@ -413,9 +441,12 @@ def delete_link(link_id):
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
-
+    
+    if not videos.get_owned_link(link_id, session["user_id"]):
+        flash("Videolinkkiä ei löytynyt tai sitä ei ole oikeutta poistaa.")
+        return redirect("/")
+    
     videos.delete_link(link_id, session["user_id"])
-
     return redirect("/")
 
 @app.route("/new_comment", methods=["POST"])
@@ -448,6 +479,7 @@ def new_comment():
         return render_template(
             "link_page.html",
             link=result[0],
+            classes=videos.get_link_classes(video_link_id),
             comments=comments.get_comments(video_link_id),
             comment_content=content)
 
