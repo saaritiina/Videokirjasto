@@ -128,7 +128,6 @@ def get_validated_link_form_data():
 
     return title, web_url, new_classes, errors, selected_class_ids
 
-# Error handlers
 @app.errorhandler(400)
 def bad_request(_error):
     """Render the application page for a bad request."""
@@ -266,7 +265,17 @@ def create():
         message="Tunnus luotu. Jatka kirjautumaan sisään.",
         back_url="/login",
         button_text="Kirjaudu sisään")
-# Login
+
+@app.route("/register")
+def register():
+    """Display the user registration form."""
+    return render_template(
+        "register.html",
+        username="",
+        USERNAME_MAX=USERNAME_MAX,
+        PASSWORD_MAX=PASSWORD_MAX
+    )
+
 @app.route("/login")
 def login_page():
     """Display the login form."""
