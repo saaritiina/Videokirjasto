@@ -5,10 +5,7 @@ Videokirjasto on Pythonilla, Flaskillä ja SQLite-tietokannalla toteutettu verkk
 
 ## Ohjeet käyttöönottoa varten:
 
-
-cd Videokirjasto
-
-Tarvitset Pythonin, Flaskin ja SQLite-komentorivityökalun. Suorita komennot projektin juuressa.
+Tarvitset Pythonin, Flaskin ja SQLite-komentorivityökalun. Kloonaa repositorio ja suorita komennot projektin juuressa.
 
 Luo ja aktivoi virtuaaliympäristö sekä asenna Flask:
 
