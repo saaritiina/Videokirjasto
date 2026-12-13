@@ -2,8 +2,9 @@
 
 import secrets
 import sqlite3
+import math
 from urllib.parse import urlsplit
-from flask import Flask, abort, flash, redirect, render_template, request, session
+from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 import config
 
@@ -27,6 +28,10 @@ CLASS_NAME_TOTAL_MAX = 409
 
 """Constants for search query validation"""
 SEARCH_QUERY_MAX = 100
+
+"""Constants for pagination"""
+PAGE_SIZE = 20
+
 
 def check_csrf():
     """Reject a request with a missing or invalid CSRF token."""
@@ -166,37 +171,47 @@ def index():
     if "user_id" not in session:
         return render_template(
             "index.html",
-            SEARCH_QUERY_MAX=SEARCH_QUERY_MAX)
+            SEARCH_QUERY_MAX=SEARCH_QUERY_MAX
+        )
 
     raw_query = request.args.get("query", "")
 
     if len(raw_query) > SEARCH_QUERY_MAX:
         show_errors([
-            f"Hakusana saa olla enintään {SEARCH_QUERY_MAX} merkkiä."])
-
+            f"Hakusana saa olla enintään {SEARCH_QUERY_MAX} merkkiä."
+        ])
         return render_template(
             "index.html",
             links=[],
             query=raw_query,
-            SEARCH_QUERY_MAX=SEARCH_QUERY_MAX)
+            page=1,
+            total_pages=1,
+            SEARCH_QUERY_MAX=SEARCH_QUERY_MAX
+        )
 
     query = raw_query.strip()
-    links = videos.search_links(query)
+    page = request.args.get("page", default=1, type=int)
+
+    total_links = videos.count_search_links(query)
+    total_pages = max(1, math.ceil(total_links / PAGE_SIZE))
+
+    if page < 1:
+        return redirect(url_for("index", query=query, page=1))
+
+    if page > total_pages:
+        return redirect(url_for("index", query=query, page=total_pages))
+
+    offset = PAGE_SIZE * (page - 1)
+    links = videos.search_links(query, PAGE_SIZE, offset)
 
     return render_template(
         "index.html",
         links=links,
         query=query,
-        SEARCH_QUERY_MAX=SEARCH_QUERY_MAX)
-
-@app.route("/register")
-def register():
-    """Display the user registration form."""
-    return render_template(
-        "register.html",
-        username="",
-        USERNAME_MAX=USERNAME_MAX,
-        PASSWORD_MAX=PASSWORD_MAX)
+        page=page,
+        total_pages=total_pages,
+        SEARCH_QUERY_MAX=SEARCH_QUERY_MAX
+    )
 
 @app.route("/create", methods=["POST"])
 def create():

@@ -103,22 +103,14 @@ def get_by_user(user_id):
         [user_id]
     )
 
-def search_links(search_query):
-    """Search video links by title, URL, or class name."""
-    sql = """
-    SELECT
-        v.id,
-        v.user_id,
-        v.title,
-        v.youtube_url,
-        u.username
-    FROM video_links v
-    JOIN users u ON v.user_id = u.id
-    """
+def _search_filter(search_query):
+    """Return the SQL filter and parameters for a link search."""
+    if not search_query:
+        return "", []
 
-    if search_query:
-        pattern = "%" + search_query + "%"
-        sql += """
+    pattern = "%" + search_query + "%"
+    return (
+        """
         WHERE v.title LIKE ?
            OR v.youtube_url LIKE ?
            OR EXISTS (
@@ -128,13 +120,42 @@ def search_links(search_query):
                 WHERE vlc.video_link_id = v.id
                   AND c.name LIKE ?
            )
-        """
-        params = [pattern, pattern, pattern]
-    else:
-        params = []
+        """,
+        [pattern, pattern, pattern]
+    )
 
-    sql += " ORDER BY v.id DESC"
-    return db.query(sql, params)
+def search_links(search_query, limit, offset):
+    """Return one page of matching video links."""
+    search_filter, params = _search_filter(search_query)
+
+    sql = """
+    SELECT
+        v.id,
+        v.user_id,
+        v.title,
+        v.youtube_url,
+        u.username
+    FROM video_links v
+    JOIN users u ON v.user_id = u.id
+    """ + search_filter + """
+    ORDER BY v.id DESC
+    LIMIT ? OFFSET ?
+    """
+
+    return db.query(sql, params + [limit, offset])
+
+def count_search_links(search_query):
+    """Return the number of links matching a search."""
+    search_filter, params = _search_filter(search_query)
+
+    sql = """
+    SELECT COUNT(*) AS total
+    FROM video_links v
+    JOIN users u ON v.user_id = u.id
+    """ + search_filter
+
+    result = db.query(sql, params)
+    return result[0]["total"]
 
 def link_exists(link_id):
     """Check whether a video link exists."""
