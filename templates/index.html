@@ -44,16 +44,16 @@
 
         {% if link["user_id"] == session.get("user_id") %}
             <div class="link-actions">
-                <button
-                    type="button"
-                    onclick="location.href='/edit_link/{{ link['id'] }}'">
-                    Muokkaa
-                </button>
+                <form action="/edit_link/{{ link['id'] }}" method="get">
+                <button type="submit">Muokkaa</button>
+            </form>
                 <form
                     action="/delete_link/{{ link['id'] }}"
-                    method="post"
-                    onsubmit="return confirm('Haluatko varmasti poistaa tämän linkin?');">
-                    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+                    method="post">
+                    <input 
+                        type="hidden" 
+                        name="csrf_token" 
+                        value="{{ session['csrf_token'] }}">
                     <button type="submit">Poista</button>
                 </form>
             </div>
@@ -71,12 +71,12 @@
 {% else %}
     <p>Rekisteröidy tai kirjaudu sisään nähdäksesi videolinkit.</p>
 
-    <button type="button" onclick="location.href='/register'">
-        Rekisteröidy
-    </button>
+    <form action="/register" method="get">
+        <button type="submit">Rekisteröidy</button>
+    </form>
 
-    <button type="button" onclick="location.href='/login'">
-        Kirjaudu sisään
-    </button>
+    <form action="/login" method="get">
+        <button type="submit">Kirjaudu sisään</button>
+    </form>
 {% endif %}
 {% endblock %}

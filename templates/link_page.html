@@ -26,9 +26,11 @@
 
     <form
         action="/delete_link/{{ link['id'] }}"
-        method="post"
-        onsubmit="return confirm('Haluatko varmasti poistaa tämän linkin?');">
-        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        method="post">
+        <input 
+            type="hidden" 
+            name="csrf_token" 
+            value="{{ session['csrf_token'] }}">
         <button type="submit">Poista</button>
     </form>
 {% endif %}
@@ -74,9 +76,11 @@
     {% if comment["user_id"] == session.get("user_id") %}
         <form
             action="/delete_comment/{{ comment['id'] }}"
-            method="post"
-            onsubmit="return confirm('Haluatko varmasti poistaa kommentin?');">
-            <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+            method="post">
+            <input 
+                type="hidden" 
+                name="csrf_token" 
+                value="{{ session['csrf_token'] }}">
             <button type="submit">Poista kommentti</button>
         </form>
     {% endif %}

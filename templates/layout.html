@@ -32,14 +32,5 @@
 
         {% block content %}{% endblock %}
     </div>
-    <script>
-    function togglePassword(inputId, button) {
-        const input = document.getElementById(inputId);
-        const isHidden = input.type === "password";
-
-        input.type = isHidden ? "text" : "password";
-        button.textContent = isHidden ? "Piilota salasana" : "Näytä salasana";
-    }
-    </script>
 </body>
 </html>
