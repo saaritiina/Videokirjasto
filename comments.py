@@ -1,3 +1,5 @@
+"""Database operations for video-link comments."""
+
 import db
 
 def get_comments(video_link_id):

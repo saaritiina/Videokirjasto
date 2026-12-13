@@ -1,10 +1,11 @@
+"""Flask routes and application logic for the video library."""
+
 import secrets
 import sqlite3
 from urllib.parse import urlsplit
 from flask import Flask, abort, flash, redirect, render_template, request, session
 from werkzeug.security import generate_password_hash, check_password_hash
 import config
-import db
 
 import user
 import comments
@@ -13,29 +14,32 @@ import videos
 app = Flask(__name__)
 app.secret_key = config.secret_key
 
-# Constants for input validation
+"""Constants for input validation"""
 USERNAME_MAX = 16
 PASSWORD_MAX = 128
 
-# Constants for video link input validation
+"""Constants for video link input validation"""
 TITLE_MAX = 300
 URL_MAX = 2048
 CLASS_NAME_MAX = 40
 NEW_CLASSES_MAX = 10
 CLASS_NAME_TOTAL_MAX = 409
 
-# Constants for search query validation
+"""Constants for search query validation"""
 SEARCH_QUERY_MAX = 100
 
 def check_csrf():
+    """Reject a request with a missing or invalid CSRF token."""
     if request.form.get("csrf_token") != session.get("csrf_token"):
         abort(403)
 
 def show_errors(errors):
+    """Flash each validation error to the user."""
     for error in errors:
         flash("VIRHE: " + error)
 
 def validate_link(title, web_url):
+    """Return validation errors for a video title and website URL."""
     errors = []
 
     if not title:
@@ -63,6 +67,7 @@ def validate_link(title, web_url):
     return errors
 
 def validate_new_classes(value):
+    """Return validation errors for comma-separated class names."""
     errors = []
 
     names = [
@@ -103,6 +108,7 @@ def validate_new_classes(value):
     return errors
 
 def get_validated_link_form_data():
+    """Read and validate video-link form data."""
     title = request.form.get("title", "").strip()
     web_url = request.form.get("youtube_url", "").strip()
     new_classes = request.form.get("new_classes", "").strip()
@@ -120,6 +126,7 @@ def get_validated_link_form_data():
 # Error handlers
 @app.errorhandler(400)
 def bad_request(error):
+    """Render the application page for a bad request."""
     return render_template(
         "message.html",
         message="Pyyntö ei ollut kelvollinen. Tarkista tiedot ja yritä uudelleen.",
@@ -129,6 +136,7 @@ def bad_request(error):
 
 @app.errorhandler(403)
 def forbidden(error):
+    """Render the application page for a forbidden request."""
     return render_template(
         "message.html",
         message="Pyyntöä ei hyväksytty. Päivitä sivu ja yritä uudelleen.",
@@ -138,6 +146,7 @@ def forbidden(error):
 
 @app.errorhandler(404)
 def not_found(error):
+    """Render the application page for a missing resource."""
     return render_template(
         "message.html",
         message="Pyydettyä sisältöä ei löytynyt.",
@@ -147,11 +156,13 @@ def not_found(error):
 
 @app.before_request
 def ensure_csrf_token():
+    """Create a CSRF token for the current session if needed."""
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_hex()
 
 @app.route("/")
 def index():
+    """Show the homepage and search video links."""
     if "user_id" not in session:
         return render_template(
             "index.html",
@@ -180,6 +191,7 @@ def index():
 
 @app.route("/register")
 def register():
+    """Display the user registration form."""
     return render_template(
         "register.html", 
         username="",
@@ -188,6 +200,7 @@ def register():
 
 @app.route("/create", methods=["POST"])
 def create():
+    """Validate and create a user account."""
     check_csrf()
 
     username = request.form.get("username", "").strip()
@@ -241,6 +254,7 @@ def create():
 # Login
 @app.route("/login")
 def login_page():
+    """Display the login form."""
     return render_template(
         "login.html",
         username="",
@@ -249,6 +263,7 @@ def login_page():
 
 @app.route("/login", methods=["POST"])
 def login():
+    """Validate credentials and log the user in."""
     check_csrf()
 
     username = request.form.get("username", "").strip()
@@ -296,12 +311,14 @@ def login():
 
 @app.route("/logout", methods=["POST"])
 def logout():
+    """Log the current user out."""
     check_csrf()
     session.clear()
     return redirect("/")
 
 @app.route("/add_link", methods= ["GET", "POST"])
 def add_link():
+    """Display and process the form for adding a video link."""
     # If user is no longer logged in they will be redirected to login page
     if "user_id" not in session:
         return redirect("/login")
@@ -352,6 +369,7 @@ def add_link():
 
 @app.route("/edit_link/<int:link_id>", methods=["GET", "POST"])
 def edit_link(link_id):
+    """Display and process the form for editing an owned video link."""
     if "user_id" not in session:
         return redirect("/login")
 
@@ -418,6 +436,7 @@ def edit_link(link_id):
 
 @app.route("/link/<int:link_id>")
 def link_detail(link_id):
+    """Display a video link, its classes, and its comments."""
     if "user_id" not in session:
         return redirect("/login")
 
@@ -438,6 +457,7 @@ def link_detail(link_id):
 
 @app.route("/delete_link/<int:link_id>", methods=["POST"])
 def delete_link(link_id):
+    """Delete a video link owned by the current user."""
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
@@ -451,6 +471,7 @@ def delete_link(link_id):
 
 @app.route("/new_comment", methods=["POST"])
 def new_comment():
+    """Validate and add a comment to a video link."""
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
@@ -492,6 +513,7 @@ def new_comment():
 
 @app.route("/delete_comment/<int:comment_id>", methods=["POST"])
 def delete_comment(comment_id):
+    """Delete a comment owned by the current user."""
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
@@ -507,6 +529,7 @@ def delete_comment(comment_id):
 
 @app.route("/user/<int:user_id>")
 def user_profile(user_id):
+    """Display a user's profile and activity counts."""
     if "user_id" not in session:
         return redirect("/login")
 

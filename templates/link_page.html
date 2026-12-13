@@ -20,19 +20,22 @@
 </p>
 
 {% if link["user_id"] == session.get("user_id") %}
-    <p>
-        <a class="button" href="/edit_link/{{ link['id'] }}">Muokkaa</a>
-    </p>
-
-    <form
-        action="/delete_link/{{ link['id'] }}"
-        method="post">
-        <input 
-            type="hidden" 
-            name="csrf_token" 
-            value="{{ session['csrf_token'] }}">
-        <button type="submit">Poista</button>
-    </form>
+    <div class="link-actions">
+        <form 
+            action="/edit_link/{{ link['id'] }}" 
+            method="get">
+            <button type="submit">Muokkaa</button>
+        </form>
+        <form
+            action="/delete_link/{{ link['id'] }}"
+            method="post">
+            <input 
+                type="hidden" 
+                name="csrf_token" 
+                value="{{ session['csrf_token'] }}">
+            <button type="submit">Poista</button>
+        </form>
+    </div>
 {% endif %}
 
 {% if classes %}

@@ -37,4 +37,14 @@ body {
 .link-actions form {
     margin: 0;
 }
+.index-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5em;
+}
+.index-buttons form {
+    margin: 0;
+}
+
 

@@ -1,11 +1,14 @@
+"""Database operations for video links and their classes."""
 
-import db
 from flask import request
+import db
 
 def get_classes():
+    """Return all available classes ordered by name."""
     return db.query("SELECT id, name FROM classes ORDER BY name")
 
 def create_link(title, youtube_url, user_id):
+    """Create a video link and return its ID."""
     db.execute(
             """
             INSERT INTO video_links (title, youtube_url, user_id)
@@ -16,6 +19,7 @@ def create_link(title, youtube_url, user_id):
     return db.last_insert_id()
 
 def get_owned_link(link_id, user_id):
+    """Find a video link if it belongs to the specified user."""
     return db.query(
         """
         SELECT id, title, youtube_url
@@ -26,6 +30,7 @@ def get_owned_link(link_id, user_id):
     )
 
 def update_link(link_id, user_id, title, youtube_url):
+    """Update an owned video link."""
     db.execute(
         """
         UPDATE video_links
@@ -36,6 +41,7 @@ def update_link(link_id, user_id, title, youtube_url):
     )
 
 def get_selected_classes(link_id):
+    """Return the class IDs assigned to a video link."""
     return db.query(
         """
         SELECT class_id
@@ -46,6 +52,7 @@ def get_selected_classes(link_id):
     )
 
 def get_link_details(link_id):
+    """Return a video link with its owner's username."""
     return db.query(
         """
         SELECT
@@ -62,6 +69,7 @@ def get_link_details(link_id):
     )
 
 def get_link_classes(link_id):
+    """Return the classes assigned to a video link."""
     return db.query(
         """
         SELECT c.name
@@ -74,6 +82,7 @@ def get_link_classes(link_id):
     )
 
 def delete_link(link_id, user_id):
+    """Delete a video link owned by the specified user."""
     db.execute(
         """
         DELETE FROM video_links
@@ -83,6 +92,7 @@ def delete_link(link_id, user_id):
     )
 
 def get_by_user(user_id):
+    """Return video links created by the specified user."""
     return db.query(
         """
         SELECT id, title, created_at
@@ -94,6 +104,7 @@ def get_by_user(user_id):
     )
     
 def search_links(search_query):
+    """Search video links by title, URL, or class name."""
     sql = """
     SELECT
         v.id,
@@ -126,6 +137,7 @@ def search_links(search_query):
     return db.query(sql, params)
 
 def link_exists(link_id):
+    """Check whether a video link exists."""
     result = db.query(
         "SELECT id FROM video_links WHERE id = ?",
         [link_id]
@@ -133,12 +145,11 @@ def link_exists(link_id):
     return bool(result)
 
 def save_link_classes(link_id):
-    # Delete the classes that video may already have
+    """Replace a link's class assignments using submitted form data."""
     db.execute(
         "DELETE FROM video_link_classes WHERE video_link_id = ?",
         [link_id]
     )
-    # Save the classes that already exists.
     existing_classes = get_classes()
     valid_ids = {int(item["id"]) for item in existing_classes}
 
@@ -156,8 +167,7 @@ def save_link_classes(link_id):
                 VALUES (?, ?)
                 """,
                 [link_id, class_id]
-            )
-    # Save new classes. There may be multiple classes separated with comma. 
+            ) 
     new_names = request.form.get("new_classes", "")
     names = {name.strip().upper() 
             for name in new_names.split(",") 
