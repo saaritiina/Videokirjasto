@@ -102,7 +102,7 @@ def get_by_user(user_id):
         """,
         [user_id]
     )
-    
+
 def search_links(search_query):
     """Search video links by title, URL, or class name."""
     sql = """
@@ -167,16 +167,16 @@ def save_link_classes(link_id):
                 VALUES (?, ?)
                 """,
                 [link_id, class_id]
-            ) 
+            )
     new_names = request.form.get("new_classes", "")
-    names = {name.strip().upper() 
-            for name in new_names.split(",") 
+    names = {name.strip().upper()
+            for name in new_names.split(",")
             if name.strip()
     }
     class_ids_by_name = {
         item["name"].casefold().upper(): int(item["id"])
         for item in get_classes()
-    }   
+    }
     for name in names:
         class_id = class_ids_by_name.get(name)
         if class_id is None:

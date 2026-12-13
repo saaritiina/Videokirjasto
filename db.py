@@ -23,8 +23,8 @@ def execute(sql, params=None):
 
 def last_insert_id():
     """Return the ID of the most recently inserted row."""
-    return g.last_insert_id    
-    
+    return g.last_insert_id
+
 def query(sql, params=None):
     """Execute a query and return all matching rows."""
     if params is None:

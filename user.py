@@ -20,4 +20,3 @@ def get_by_id(user_id):
         "SELECT id, username FROM users WHERE id = ?",
         [user_id]
     )
-

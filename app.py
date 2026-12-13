@@ -56,11 +56,11 @@ def validate_link(title, web_url):
     else:
         try:
             parsed_url = urlsplit(web_url)
-            if (parsed_url.scheme.lower() not in ("http", "https") 
+            if (parsed_url.scheme.lower() not in ("http", "https")
                 or not parsed_url.hostname):
                 errors.append(
                     "Anna kelvollinen http- tai https-verkkosivun osoite.")
-                
+
         except ValueError:
             errors.append("Verkkosivun osoite ei ole kelvollinen.")
 
@@ -74,7 +74,7 @@ def validate_new_classes(value):
         name.strip()
         for name in value.split(",")
         if name.strip()]
-    
+
     normalized_names = [name.upper() for name in names]
     if len(set(normalized_names)) != len(normalized_names):
         errors.append(
@@ -82,7 +82,7 @@ def validate_new_classes(value):
             "kirjoitettuna.")
 
     if len(value) > CLASS_NAME_TOTAL_MAX:
-        errors.append(f"Uusien luokkien kenttä saa olla enintään " 
+        errors.append(f"Uusien luokkien kenttä saa olla enintään "
                       f"{CLASS_NAME_TOTAL_MAX} merkkiä.")
 
     if len(names) > NEW_CLASSES_MAX:
@@ -94,7 +94,7 @@ def validate_new_classes(value):
     existing_names = {
         item["name"].casefold()
         for item in videos.get_classes()}
-    
+
     already_existing = sorted({
         name for name in names
         if name.casefold() in existing_names})
@@ -104,7 +104,7 @@ def validate_new_classes(value):
             "Nämä luokat ovat jo olemassa. Valitse ne listasta: "
             + ", ".join(already_existing)
             + ".")
-    
+
     return errors
 
 def get_validated_link_form_data():
@@ -120,12 +120,12 @@ def get_validated_link_form_data():
         int(value)
         for value in request.form.getlist("class_ids")
         if value.isdigit()]
-    
+
     return title, web_url, new_classes, errors, selected_class_ids
 
 # Error handlers
 @app.errorhandler(400)
-def bad_request(error):
+def bad_request(_error):
     """Render the application page for a bad request."""
     return render_template(
         "message.html",
@@ -135,7 +135,7 @@ def bad_request(error):
     ), 400
 
 @app.errorhandler(403)
-def forbidden(error):
+def forbidden(_error):
     """Render the application page for a forbidden request."""
     return render_template(
         "message.html",
@@ -145,7 +145,7 @@ def forbidden(error):
     ), 403
 
 @app.errorhandler(404)
-def not_found(error):
+def not_found(_error):
     """Render the application page for a missing resource."""
     return render_template(
         "message.html",
@@ -173,7 +173,7 @@ def index():
     if len(raw_query) > SEARCH_QUERY_MAX:
         show_errors([
             f"Hakusana saa olla enintään {SEARCH_QUERY_MAX} merkkiä."])
-        
+
         return render_template(
             "index.html",
             links=[],
@@ -193,7 +193,7 @@ def index():
 def register():
     """Display the user registration form."""
     return render_template(
-        "register.html", 
+        "register.html",
         username="",
         USERNAME_MAX=USERNAME_MAX,
         PASSWORD_MAX=PASSWORD_MAX)
@@ -225,17 +225,17 @@ def create():
         errors.append("Salasanat eivät täsmää.")
     if len(password1) > PASSWORD_MAX or len(password2) > PASSWORD_MAX:
         errors.append(f"Salasana saa olla enintään {PASSWORD_MAX} merkkiä.")
-    
+
     if errors:
         show_errors(errors)
         return render_template(
-            "register.html", 
+            "register.html",
             username=username,
             USERNAME_MAX=USERNAME_MAX,
             PASSWORD_MAX=PASSWORD_MAX)
-    
+
     password_hash = generate_password_hash(password1)
-    
+
     try:
         user.create(username, password_hash)
     except sqlite3.IntegrityError:
@@ -245,7 +245,7 @@ def create():
             username=username,
             USERNAME_MAX=USERNAME_MAX,
             PASSWORD_MAX=PASSWORD_MAX)
-    
+
     return render_template(
         "message.html",
         message="Tunnus luotu. Jatka kirjautumaan sisään.",
@@ -286,18 +286,18 @@ def login():
     if errors:
         show_errors(errors)
         return render_template(
-            "login.html", 
+            "login.html",
             username=username,
             USERNAME_MAX=USERNAME_MAX,
             PASSWORD_MAX=PASSWORD_MAX)
-    
+
     result = user.get_by_username(username)
 
     if not result or not check_password_hash(
         result[0]["password_hash"], password):
         show_errors(["Käyttäjätunnus tai salasana on virheellinen."])
         return render_template(
-            "login.html", 
+            "login.html",
             username=username,
             USERNAME_MAX=USERNAME_MAX,
             PASSWORD_MAX=PASSWORD_MAX)
@@ -338,7 +338,7 @@ def add_link():
             CLASS_NAME_MAX=CLASS_NAME_MAX,
             NEW_CLASSES_MAX=NEW_CLASSES_MAX,
             CLASS_NAME_TOTAL_MAX=CLASS_NAME_TOTAL_MAX)
-    
+
     check_csrf()
 
     title, web_url, new_classes, errors, selected_class_ids = (
@@ -361,7 +361,7 @@ def add_link():
             CLASS_NAME_MAX=CLASS_NAME_MAX,
             NEW_CLASSES_MAX=NEW_CLASSES_MAX,
             CLASS_NAME_TOTAL_MAX=CLASS_NAME_TOTAL_MAX)
-    
+
     link_id= videos.create_link(title, web_url, session["user_id"])
     videos.save_link_classes(link_id)
 
@@ -413,7 +413,7 @@ def edit_link(link_id):
             session["user_id"],
             title,
             web_url)
-        
+
         videos.save_link_classes(link_id)
         return redirect("/")
 
@@ -461,11 +461,11 @@ def delete_link(link_id):
     if "user_id" not in session:
         return redirect("/login")
     check_csrf()
-    
+
     if not videos.get_owned_link(link_id, session["user_id"]):
         flash("Videolinkkiä ei löytynyt tai sitä ei ole oikeutta poistaa.")
         return redirect("/")
-    
+
     videos.delete_link(link_id, session["user_id"])
     return redirect("/")
 
@@ -490,7 +490,7 @@ def new_comment():
 
     if not content:
         errors.append("Kommentti ei voi olla tyhjä.")
-    
+
     elif len(content) > 1000:
         errors.append("Kommentti saa olla enintään 1000 merkkiä.")
 
@@ -508,7 +508,7 @@ def new_comment():
         content,
         session["user_id"],
         video_link_id)
-    
+
     return redirect("/link/" + str(video_link_id))
 
 @app.route("/delete_comment/<int:comment_id>", methods=["POST"])
